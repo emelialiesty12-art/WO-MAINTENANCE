@@ -4,26 +4,43 @@
 <title>Kalender WO Maintenance</title>
 <style>
 *{box-sizing:border-box}html,body{overscroll-behavior-y:contain}
-body{margin:0 auto;max-width:720px;padding:12px;font:15px/1.4 system-ui,sans-serif;background:#f1f5f2;color:#1b2420}
-h1{font-size:22px;color:#004d29}
-button,input,textarea,select{font:inherit;font-size:16px;padding:9px;border:1px solid #aab8b0;border-radius:8px;background:#fff;color:inherit}
-input,textarea,select{display:block;width:100%;margin:4px 0 10px}
-.go{background:#006837;color:#fff;font-weight:700}
-.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal button{padding:4px 0;min-height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-.cal button.on{outline:3px solid #006837}
-.tag{display:inline-block;color:#fff;border-radius:4px;font-size:11px;padding:0 4px;font-weight:700}
-.P1{background:#c62828}.P2{background:#e67700}.P3{background:#1565c0}.ok{background:#777}
-details{background:#fff;border:1px solid #d2dbd5;border-radius:8px;padding:10px;margin-top:8px}
+body{margin:0 auto;max-width:640px;padding:0 10px 90px;font:15px/1.4 system-ui,sans-serif;background:#eef3f0;color:#1b2420}
+header{margin:0 -10px 10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:#006837;color:#fff;font-size:18px;font-weight:700}
+button,input,textarea,select{font:inherit;font-size:16px;padding:10px;border:1px solid #cdd8d1;border-radius:10px;background:#fff;color:#1b2420;min-width:0}
+input,textarea,select{display:block;width:100%;margin:4px 0 10px;min-height:44px}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.go{background:#006837;color:#fff;font-weight:700;width:100%}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px}
+.cal button{padding:3px 0;min-height:56px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal button.on{border:2px solid #006837;background:#e3f1e9}
+.tag{display:inline-block;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.P1{background:#c62828}.P2{background:#e67700}.P3{background:#1565c0}.ok{background:#7b8a81}
+details,.box,form#baru{background:#fff;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 1px 3px #0002}
 dt{font-size:12px;color:#5d6b64;margin-top:6px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi .box{margin:0}.kpi b{display:block;font-size:26px}
+.bar{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.bar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bar i{display:block;height:12px;border-radius:6px;background:#006837}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 6px #0002}
+nav button{flex:1;font-size:14px}nav button.on{background:#006837;color:#fff}
+.judul{background:#203864;color:#fff;text-align:center;border-radius:12px;padding:12px;margin-top:8px}.judul small{display:block;background:#2f5496;border-radius:6px;margin-top:6px;padding:3px}
+.kpi .box{color:#fff;text-align:center;font-size:12px;font-weight:700}.kpi small{display:block;font-weight:400}.kpi .box:first-child{grid-column:1/-1}
+.pie{width:190px;height:190px;border-radius:50%;margin:12px auto}.leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px}.leg i{display:inline-block;width:10px;height:10px;margin-right:4px}
+.col{display:flex;align-items:flex-end;justify-content:space-around;height:190px;text-align:center;margin-top:8px}.col div{width:24%}.col i{display:block;border-radius:6px 6px 0 0}
+svg{width:100%;height:auto;font-size:11px}
+[hidden]{display:none!important}
 </style></head><body>
-<h1>Kalender WO Maintenance</h1>
-<div id="login"><input id="pin" type="password" placeholder="PIN tim"><button class="go" id="masuk">Masuk</button></div>
-<p id="msg" role="status"></p>
+<header>Work Order Maintenance</header>
+<p id="msg" role="status">Memuat...</p>
 <div id="app" hidden>
-<button class="go" id="tambah">+ WO Baru</button>
-<form id="baru" hidden>
+<section id="s-cal">
+<div class="nav"><button id="prev">‹</button><b id="bln"></b><button id="next">›</button></div>
+<div class="cal" id="cal"></div>
+<p><span class="tag P1">P1</span> <span class="tag P2">P2</span> <span class="tag P3">P3</span> <span class="tag ok">✓ Selesai</span></p>
+</section>
+<section id="s-dash" hidden><select id="per"></select><div id="dash"></div></section>
+<section id="s-baru" hidden>
+<form id="baru">
 <label>Tanggal WO<input type="date" name="TANGGAL WO" required></label>
 <label>Requestor<input name="REQUESTOR" required></label>
 <label>Departemen<input name="DEPARTEMEN" list="dep" required></label>
@@ -40,29 +57,53 @@ dt{font-size:12px;color:#5d6b64;margin-top:6px}dd{margin:0;white-space:pre-wrap;
 <label>Foto<input type="file" name="foto" accept="image/*"></label>
 <button class="go">Simpan WO</button>
 </form>
-<div class="nav"><button id="prev">‹</button><b id="bln"></b><button id="next">›</button></div>
-<p><span class="tag P1">P1 Urgent</span> <span class="tag P2">P2 Normal</span> <span class="tag P3">P3 Routine</span> <span class="tag ok">Selesai</span></p>
-<div class="cal" id="cal"></div>
-<p id="mode"><button data-m="tgl">Tanggal dipilih</button> <button data-m="open">Semua Open</button> <button data-m="done">Semua Selesai</button></p>
+</section>
 <div id="list"></div>
 </div>
+<nav><button data-m="tgl" class="on">Kalender</button><button data-m="open">Open</button><button data-m="done">Selesai</button><button data-m="dash">Dashboard</button><button data-m="baru">+ WO</button></nav>
 <script>
 const API='https://script.google.com/macros/s/AKfycbyRmBC_DVMXVliuRCFMSXC49VEPj6r-8pTod9AQYoxMXmfjXOOAisfJ0nbF44FqSDcO/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let mode='tgl',data=[],bulan=new Date(),pilih=iso(new Date()),pin='';
+let mode='tgl',data=[],bulan=new Date(),pilih=iso(new Date());
 bulan.setDate(1);
 const prio=w=>String(w.PRIORITAS).slice(0,2);
 const selesai=w=>['Closed','Cancel'].includes(w['STATUS PEKERJAAN']);
 async function api(body){
- const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,pin})});
+ const r=await fetch(API,body?{method:'POST',body:JSON.stringify(body)}:undefined);
  const o=await r.json();if(!o.ok)throw Error(o.error);return o}
 async function muat(){
  $('#msg').textContent='Memuat...';
- try{const o=await api({action:'list'});data=o.list;const n=data.filter(selesai).length;
-  $('#msg').textContent=data.length+' WO dari "'+(o.file||'?')+'": '+(data.length-n)+' open, '+n+' selesai.'+(o.file?'':' (Apps Script masih versi lama)');$('#login').hidden=true;$('#app').hidden=false;kalender()}
- catch(e){$('#msg').textContent='Gagal: '+e.message+(e.message.includes('fetch')?'. Cek Deploy: Who has access harus Anyone.':'')}}
+ try{const o=await api();data=o.list;const n=data.filter(selesai).length,x=data.filter(w=>!w['TANGGAL WO']).length;
+  $('#msg').textContent=data.length+' WO: '+(data.length-n)+' open, '+n+' selesai'+(x?' ('+x+' tanpa tanggal)':'')+' · '+o.file;
+  $('#app').hidden=false;
+  const bln=[...new Set(data.map(w=>w['TANGGAL WO'].slice(0,7)).filter(Boolean))].sort().reverse();
+  $('#per').innerHTML='<option value="">Semua periode</option>'+bln.map(b=>'<option>'+b+'</option>').join('');
+  kalender();dash()}
+ catch(e){$('#msg').textContent='Gagal memuat: '+e.message+'. Cek Apps Script sudah New version dan akses Anyone.'}}
+function dash(){
+ const p=$('#per').value,w=data.filter(x=>x['TANGGAL WO'].startsWith(p));
+ const st=s=>w.filter(x=>x['STATUS PEKERJAAN']===s).length,c=st('Closed'),b=st('Cancel');
+ const hari=w.filter(x=>x['STATUS PEKERJAAN']==='Closed'&&x['TANGGAL SELESAI']&&x['TANGGAL WO']).map(x=>(new Date(x['TANGGAL SELESAI'])-new Date(x['TANGGAL WO']))/864e5),ok=hari.filter(n=>n>=0),salah=hari.length-ok.length;
+ const pd=st('Pending'),belum=w.length-c-b,pr=['P1','P2','P3'].map(n=>w.filter(x=>prio(x)===n).length),persen=n=>w.length?Math.round(n/w.length*100):0;
+ const m={};w.forEach(x=>{if(x['STATUS PEKERJAAN']==='Closed'&&x.LEADMAN)m[x.LEADMAN]=(m[x.LEADMAN]||0)+1});const top=Object.entries(m).sort((a,z)=>z[1]-a[1])[0];
+ const rate=w.length-b?c/(w.length-b)*100:0,num=n=>n.toFixed(1).replace('.',',');
+ const k=[['TOTAL WO',w.length,'Update: '+new Date().toLocaleDateString('id-ID'),'#203864'],['WO CLOSED',c,top?'Top: '+top[0]+' ('+top[1]+'x)':'','#6e8b3d'],['WO BELUM CLOSED',belum,'Pending '+pd+' • Blm isi '+(belum-pd),'#f79646'],['WO CANCEL',b,persen(b)+'% dari total','#808080'],['CLOSURE RATE',num(rate)+'%','Closed ÷ (total − cancel)','#4bacc6'],['PRIORITAS URGENT (P1)',pr[0],persen(pr[0])+'% dari total','#c0504d'],['RATA-RATA HARI',ok.length?num(ok.reduce((a,n)=>a+n,0)/ok.length):'-',salah?salah+' WO tanggalnya terbalik':'Penyelesaian','#8064a2']];
+ const S=[['Closed',c,'#6e8b3d'],['Pending',pd,'#f79646'],['Cancel',b,'#c0504d'],['Belum diisi',belum-pd,'#bfbfbf']];
+ let awal=0;const irisan=S.map(([n,v,wr])=>{const a=awal;awal+=w.length?v/w.length*100:0;return wr+' '+a+'% '+awal+'%'}).join();
+ const max=Math.max(...pr,1),tahun=($('#per').value||iso(new Date())).slice(0,4);
+ const bl=Array.from({length:12},(_,i)=>data.filter(x=>x['TANGGAL WO'].startsWith(tahun+'-'+String(i+1).padStart(2,'0'))).length),mb=Math.max(...bl,1),X=i=>18+i*29,Y=v=>150-v/mb*125;
+ const kotak=(j,isi)=>'<div class="box"><b>'+j+'</b>'+isi+'</div>';
+ $('#dash').innerHTML='<div class="judul"><b>WORK ORDER MAINTENANCE DASHBOARD</b><small>PT ADARO TIRTA SARANA</small></div><div class="kpi" style="margin-top:8px">'+k.map(([n,v,s,wr])=>'<div class="box" style="background:'+wr+'">'+n+'<b>'+v+'</b><small>'+esc(s)+'</small></div>').join('')+'</div>'+
+ kotak('Distribusi Status Pekerjaan','<div class="pie" style="background:conic-gradient('+irisan+')"></div><div class="leg">'+S.map(([n,v,wr])=>'<span><i style="background:'+wr+'"></i>'+n+' '+v+' ('+persen(v)+'%)</span>').join('')+'</div>')+
+ kotak('Distribusi Prioritas','<div class="col">'+pr.map((v,i)=>'<div><b>'+v+'</b><i style="height:'+v/max*140+'px;background:'+['#c0504d','#f79646','#6e8b3d'][i]+'"></i>P'+(i+1)+'</div>').join('')+'</div>')+
+ kotak('Trend Jumlah WO per Bulan '+tahun,'<svg viewBox="0 0 356 172"><polyline fill="none" stroke="#6e8b3d" stroke-width="3" points="'+bl.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>'+bl.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="#6e8b3d"/><text text-anchor="middle" x="'+X(i)+'" y="'+(Y(v)-8)+'">'+v+'</text><text text-anchor="middle" x="'+X(i)+'" y="168">'+'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split(' ')[i]+'</text>').join('')+'</svg>')}
+function tampil(m){
+ mode=m;
+ $('#s-cal').hidden=m!=='tgl';$('#s-dash').hidden=m!=='dash';$('#s-baru').hidden=m!=='baru';$('#list').hidden=m==='dash'||m==='baru';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ if(m==='baru')B.elements['TANGGAL WO'].value||=iso(new Date());else daftar();scrollTo(0,0)}
 function kalender(){
  const y=bulan.getFullYear(),m=bulan.getMonth();
  $('#bln').textContent=bulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
@@ -70,7 +111,7 @@ function kalender(){
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
   const t=iso(new Date(y,m,d)),w=data.filter(x=>x['TANGGAL WO']===t);
   let tag='';
-  ['P1','P2','P3'].forEach(p=>{const n=w.filter(x=>!selesai(x)&&prio(x)===p).length;if(n)tag+='<span class="tag '+p+'">'+p+'·'+n+'</span>'});
+  ['P1','P2','P3'].forEach(p=>{const n=w.filter(x=>!selesai(x)&&prio(x)===p).length;if(n)tag+='<span class="tag '+p+'">'+n+'</span>'});
   const s=w.filter(selesai).length;if(s)tag+='<span class="tag ok">✓'+s+'</span>';
   h+='<button data-t="'+t+'" class="'+(t===pilih?'on':'')+'">'+d+tag+'</button>'}
  $('#cal').innerHTML=h;daftar()}
@@ -85,7 +126,7 @@ function daftar(){
   foto(x.Evidence,'Foto saat open')+foto(x.EVIDENCE,'Foto closing')+
   (selesai(x)?'':'<form data-no="'+esc(x['NO WO'])+'">Tanggal mulai<input type="date" name="mulai" required>Tanggal selesai<input type="date" name="selesai" required>Pekerjaan yang dilakukan<textarea name="kerja" required></textarea>Tools / material<textarea name="tools"></textarea>Foto<input type="file" name="foto" accept="image/*" required><button class="go">Closing WO</button></form>')+
   '</details>').join(''):'<p>Tidak ada WO.</p>');
- document.querySelectorAll('form').forEach(f=>{try{const d=JSON.parse(localStorage.getItem('d_'+f.dataset.no))||{};for(const k in d)f.elements[k].value=d[k]}catch(e){}})}
+ document.querySelectorAll('#list form').forEach(f=>{try{const d=JSON.parse(localStorage.getItem('d_'+f.dataset.no))||{};for(const k in d)f.elements[k].value=d[k]}catch(e){}})}
 async function kecilkan(file){
  const img=await createImageBitmap(file),s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');
  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -96,24 +137,24 @@ $('#list').addEventListener('submit',async e=>{
  if(v('selesai')<v('mulai'))return alert('Tanggal selesai sebelum tanggal mulai.');
  b.disabled=true;b.textContent='Mengirim...';
  try{await api({action:'close',no:f.dataset.no,mulai:v('mulai'),selesai:v('selesai'),kerja:v('kerja'),tools:v('tools'),foto:await kecilkan(f.elements.foto.files[0])});
-  localStorage.removeItem('d_'+f.dataset.no);alert('WO berhasil di-closing.');await muat()}
+  localStorage.removeItem('d_'+f.dataset.no);alert('WO berhasil di-closing.');await muat();tampil('tgl')}
  catch(err){alert('Gagal: '+err.message);b.disabled=false;b.textContent='Closing WO'}});
-$('#cal').onclick=e=>{const b=e.target.closest('button');if(b){pilih=b.dataset.t;mode='tgl';kalender()}};
-$('#mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;daftar()}};
+$('#cal').onclick=e=>{const b=e.target.closest('button');if(b){pilih=b.dataset.t;kalender()}};
+document.querySelector('nav').onclick=e=>{const m=e.target.dataset.m;if(m)tampil(m)};
+$('#per').onchange=dash;
 $('#prev').onclick=()=>{bulan.setMonth(bulan.getMonth()-1);kalender()};
 $('#next').onclick=()=>{bulan.setMonth(bulan.getMonth()+1);kalender()};
 const B=$('#baru'),isian=()=>[...B.elements].filter(x=>x.name&&x.type!=='file');
 try{const d=JSON.parse(localStorage.getItem('d_baru'))||{};isian().forEach(x=>x.value=d[x.name]||'')}catch(e){}
-$('#tambah').onclick=()=>{B.hidden=!B.hidden;B.elements['TANGGAL WO'].value||=iso(new Date())};
 B.oninput=()=>{try{localStorage.setItem('d_baru',JSON.stringify(Object.fromEntries(isian().map(x=>[x.name,x.value]))))}catch(e){}};
 B.onsubmit=async e=>{
  e.preventDefault();const b=B.querySelector('button'),file=B.elements.foto.files[0];
  const d=Object.fromEntries(isian().map(x=>[x.name,x.value]));
  b.disabled=true;b.textContent='Mengirim...';
  try{await api({action:'open',data:d,foto:file?await kecilkan(file):''});
-  localStorage.removeItem('d_baru');B.reset();B.hidden=true;alert('WO tersimpan.');
-  pilih=d['TANGGAL WO'];bulan=new Date(pilih.slice(0,7)+'-01T00:00');await muat()}
+  localStorage.removeItem('d_baru');B.reset();alert('WO tersimpan.');
+  pilih=d['TANGGAL WO'];bulan=new Date(pilih.slice(0,7)+'-01T00:00');await muat();tampil('tgl')}
  catch(err){alert('Gagal: '+err.message)}
  b.disabled=false;b.textContent='Simpan WO'};
-$('#masuk').onclick=()=>{pin=$('#pin').value;muat()};
+muat();
 </script></body></html>
