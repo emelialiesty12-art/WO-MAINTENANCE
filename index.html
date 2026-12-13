@@ -28,6 +28,7 @@ nav button{flex:1;font-size:14px}nav button.on{background:#006837;color:#fff}
 .pie{width:190px;height:190px;border-radius:50%;margin:12px auto}.leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px}.leg i{display:inline-block;width:10px;height:10px;margin-right:4px}
 .col{display:flex;align-items:flex-end;justify-content:space-around;height:190px;text-align:center;margin-top:8px}.col div{width:24%}.col i{display:block;border-radius:6px 6px 0 0}
 svg{width:100%;height:auto;font-size:11px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 [hidden]{display:none!important}
 </style></head><body>
 <header>Work Order Maintenance</header>
@@ -46,6 +47,9 @@ svg{width:100%;height:auto;font-size:11px}
 <label>Departemen<input name="DEPARTEMEN" list="dep" required></label>
 <datalist id="dep"><option>OPERATION</option><option>AUTOMATION</option><option>SP2C</option><option>MAINTENANCE</option><option>HSE</option></datalist>
 <label>Lokasi<input name="LOCATION" required></label>
+<label>No Unit<input name="NO UNIT"></label>
+<div class="dua"><label>Qty<input name="QTY" type="number" inputmode="decimal" step="any" min="0"></label><label>Satuan<input name="SATUAN" list="sat"></label></div>
+<datalist id="sat"><option>Unit</option><option>Pcs</option><option>Set</option><option>Meter</option><option>Liter</option><option>Kg</option><option>Lot</option></datalist>
 <label>HM<input name="HM"></label>
 <label>Jenis pekerjaan<input name="JENIS PEKERJAAN" list="jen" required></label>
 <datalist id="jen"><option>Repair</option><option>Service</option><option>Fabrikasi</option></datalist>
@@ -118,11 +122,11 @@ function kalender(){
 function daftar(){
  const w=data.filter(x=>mode==='tgl'?x['TANGGAL WO']===pilih:selesai(x)===(mode==='done')).sort((a,b)=>b['TANGGAL WO'].localeCompare(a['TANGGAL WO']));
  const judul={tgl:'WO tanggal '+pilih,open:'Semua WO Open',done:'Semua WO Selesai'}[mode]+' ('+w.length+')';
- const F=['REQUESTOR','DEPARTEMEN','LOCATION','HM','JENIS PEKERJAAN','DESKRIPSI / KELUHAN','HASIL INSPEKSI / TEMUAN','LEADMAN','SUPERVISOR','TANGGAL SELESAI','PEKERJAAN / ACTION','TOOLS / MATERIAL'];
+ const F=['REQUESTOR','DEPARTEMEN','LOCATION','NO UNIT','QTY','SATUAN','HM','JENIS PEKERJAAN','DESKRIPSI / KELUHAN','HASIL INSPEKSI / TEMUAN','LEADMAN','SUPERVISOR','TANGGAL SELESAI','PEKERJAAN / ACTION','TOOLS / MATERIAL'];
  const foto=(u,l)=>String(u).startsWith('http')?'<p><a target="_blank" href="'+esc(u)+'">'+l+'</a></p>':'';
  $('#list').innerHTML='<h3>'+judul+'</h3>'+(w.length?w.map(x=>
   '<details><summary><span class="tag '+(selesai(x)?'ok':prio(x))+'">'+prio(x)+'</span> <b>'+esc(x['NO WO'])+'</b> '+esc(x['STATUS PEKERJAAN']||'Open')+' · '+x['TANGGAL WO']+'<br>'+esc(x['DESKRIPSI / KELUHAN'])+'</summary><dl>'+
-  F.filter(f=>x[f]!=='').map(f=>'<dt>'+f+'</dt><dd>'+esc(x[f])+'</dd>').join('')+'</dl>'+
+  F.filter(f=>x[f]!==''&&x[f]!=null).map(f=>'<dt>'+f+'</dt><dd>'+esc(x[f])+'</dd>').join('')+'</dl>'+
   foto(x.Evidence,'Foto saat open')+foto(x.EVIDENCE,'Foto closing')+
   (selesai(x)?'':'<form data-no="'+esc(x['NO WO'])+'">Tanggal mulai<input type="date" name="mulai" required>Tanggal selesai<input type="date" name="selesai" required>Pekerjaan yang dilakukan<textarea name="kerja" required></textarea>Tools / material<textarea name="tools"></textarea>Foto<input type="file" name="foto" accept="image/*" required><button class="go">Closing WO</button></form>')+
   '</details>').join(''):'<p>Tidak ada WO.</p>');
