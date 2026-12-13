@@ -6,8 +6,8 @@
 *{box-sizing:border-box}html,body{overscroll-behavior-y:contain}
 body{margin:0 auto;max-width:720px;padding:12px;font:15px/1.4 system-ui,sans-serif;background:#f1f5f2;color:#1b2420}
 h1{font-size:22px;color:#004d29}
-button,input,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid #aab8b0;border-radius:8px;background:#fff;color:inherit}
-input,textarea{display:block;width:100%;margin:4px 0 10px}
+button,input,textarea,select{font:inherit;font-size:16px;padding:9px;border:1px solid #aab8b0;border-radius:8px;background:#fff;color:inherit}
+input,textarea,select{display:block;width:100%;margin:4px 0 10px}
 .go{background:#006837;color:#fff;font-weight:700}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
@@ -22,9 +22,28 @@ dt{font-size:12px;color:#5d6b64;margin-top:6px}dd{margin:0;white-space:pre-wrap;
 <div id="login"><input id="pin" type="password" placeholder="PIN tim"><button class="go" id="masuk">Masuk</button></div>
 <p id="msg" role="status"></p>
 <div id="app" hidden>
+<button class="go" id="tambah">+ WO Baru</button>
+<form id="baru" hidden>
+<label>Tanggal WO<input type="date" name="TANGGAL WO" required></label>
+<label>Requestor<input name="REQUESTOR" required></label>
+<label>Departemen<input name="DEPARTEMEN" list="dep" required></label>
+<datalist id="dep"><option>OPERATION</option><option>AUTOMATION</option><option>SP2C</option><option>MAINTENANCE</option><option>HSE</option></datalist>
+<label>Lokasi<input name="LOCATION" required></label>
+<label>HM<input name="HM"></label>
+<label>Jenis pekerjaan<input name="JENIS PEKERJAAN" list="jen" required></label>
+<datalist id="jen"><option>Repair</option><option>Service</option><option>Fabrikasi</option></datalist>
+<label>Prioritas<select name="PRIORITAS" required><option value="">Pilih</option><option>P1 (Urgent)</option><option>P2 (Normal)</option><option>P3 (Low / Routine)</option></select></label>
+<label>Deskripsi / keluhan<textarea name="DESKRIPSI / KELUHAN" required></textarea></label>
+<label>Hasil inspeksi / temuan<textarea name="HASIL INSPEKSI / TEMUAN"></textarea></label>
+<label>Leadman<input name="LEADMAN"></label>
+<label>Supervisor<input name="SUPERVISOR"></label>
+<label>Foto<input type="file" name="foto" accept="image/*"></label>
+<button class="go">Simpan WO</button>
+</form>
 <div class="nav"><button id="prev">‹</button><b id="bln"></b><button id="next">›</button></div>
 <p><span class="tag P1">P1 Urgent</span> <span class="tag P2">P2 Normal</span> <span class="tag P3">P3 Routine</span> <span class="tag ok">Selesai</span></p>
 <div class="cal" id="cal"></div>
+<p id="mode"><button data-m="tgl">Tanggal dipilih</button> <button data-m="open">Semua Open</button> <button data-m="done">Semua Selesai</button></p>
 <div id="list"></div>
 </div>
 <script>
@@ -32,7 +51,7 @@ const API='https://script.google.com/macros/s/AKfycbyRmBC_DVMXVliuRCFMSXC49VEPj6
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let data=[],bulan=new Date(),pilih=iso(new Date()),pin='';
+let mode='tgl',data=[],bulan=new Date(),pilih=iso(new Date()),pin='';
 bulan.setDate(1);
 const prio=w=>String(w.PRIORITAS).slice(0,2);
 const selesai=w=>['Closed','Cancel'].includes(w['STATUS PEKERJAAN']);
@@ -41,8 +60,9 @@ async function api(body){
  const o=await r.json();if(!o.ok)throw Error(o.error);return o}
 async function muat(){
  $('#msg').textContent='Memuat...';
- try{data=(await api({action:'list'})).list;$('#msg').textContent='';$('#login').hidden=true;$('#app').hidden=false;kalender()}
- catch(e){$('#msg').textContent='Gagal: '+e.message}}
+ try{const o=await api({action:'list'});data=o.list;const n=data.filter(selesai).length;
+  $('#msg').textContent=data.length+' WO dari "'+(o.file||'?')+'": '+(data.length-n)+' open, '+n+' selesai.'+(o.file?'':' (Apps Script masih versi lama)');$('#login').hidden=true;$('#app').hidden=false;kalender()}
+ catch(e){$('#msg').textContent='Gagal: '+e.message+(e.message.includes('fetch')?'. Cek Deploy: Who has access harus Anyone.':'')}}
 function kalender(){
  const y=bulan.getFullYear(),m=bulan.getMonth();
  $('#bln').textContent=bulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
@@ -55,11 +75,12 @@ function kalender(){
   h+='<button data-t="'+t+'" class="'+(t===pilih?'on':'')+'">'+d+tag+'</button>'}
  $('#cal').innerHTML=h;daftar()}
 function daftar(){
- const w=data.filter(x=>x['TANGGAL WO']===pilih);
+ const w=data.filter(x=>mode==='tgl'?x['TANGGAL WO']===pilih:selesai(x)===(mode==='done')).sort((a,b)=>b['TANGGAL WO'].localeCompare(a['TANGGAL WO']));
+ const judul={tgl:'WO tanggal '+pilih,open:'Semua WO Open',done:'Semua WO Selesai'}[mode]+' ('+w.length+')';
  const F=['REQUESTOR','DEPARTEMEN','LOCATION','HM','JENIS PEKERJAAN','DESKRIPSI / KELUHAN','HASIL INSPEKSI / TEMUAN','LEADMAN','SUPERVISOR','TANGGAL SELESAI','PEKERJAAN / ACTION','TOOLS / MATERIAL'];
  const foto=(u,l)=>String(u).startsWith('http')?'<p><a target="_blank" href="'+esc(u)+'">'+l+'</a></p>':'';
- $('#list').innerHTML='<h3>WO tanggal '+pilih+'</h3>'+(w.length?w.map(x=>
-  '<details><summary><span class="tag '+(selesai(x)?'ok':prio(x))+'">'+prio(x)+'</span> <b>'+esc(x['NO WO'])+'</b> '+esc(x['STATUS PEKERJAAN']||'Open')+'<br>'+esc(x['DESKRIPSI / KELUHAN'])+'</summary><dl>'+
+ $('#list').innerHTML='<h3>'+judul+'</h3>'+(w.length?w.map(x=>
+  '<details><summary><span class="tag '+(selesai(x)?'ok':prio(x))+'">'+prio(x)+'</span> <b>'+esc(x['NO WO'])+'</b> '+esc(x['STATUS PEKERJAAN']||'Open')+' · '+x['TANGGAL WO']+'<br>'+esc(x['DESKRIPSI / KELUHAN'])+'</summary><dl>'+
   F.filter(f=>x[f]!=='').map(f=>'<dt>'+f+'</dt><dd>'+esc(x[f])+'</dd>').join('')+'</dl>'+
   foto(x.Evidence,'Foto saat open')+foto(x.EVIDENCE,'Foto closing')+
   (selesai(x)?'':'<form data-no="'+esc(x['NO WO'])+'">Tanggal mulai<input type="date" name="mulai" required>Tanggal selesai<input type="date" name="selesai" required>Pekerjaan yang dilakukan<textarea name="kerja" required></textarea>Tools / material<textarea name="tools"></textarea>Foto<input type="file" name="foto" accept="image/*" required><button class="go">Closing WO</button></form>')+
@@ -77,8 +98,22 @@ $('#list').addEventListener('submit',async e=>{
  try{await api({action:'close',no:f.dataset.no,mulai:v('mulai'),selesai:v('selesai'),kerja:v('kerja'),tools:v('tools'),foto:await kecilkan(f.elements.foto.files[0])});
   localStorage.removeItem('d_'+f.dataset.no);alert('WO berhasil di-closing.');await muat()}
  catch(err){alert('Gagal: '+err.message);b.disabled=false;b.textContent='Closing WO'}});
-$('#cal').onclick=e=>{const b=e.target.closest('button');if(b){pilih=b.dataset.t;kalender()}};
+$('#cal').onclick=e=>{const b=e.target.closest('button');if(b){pilih=b.dataset.t;mode='tgl';kalender()}};
+$('#mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;daftar()}};
 $('#prev').onclick=()=>{bulan.setMonth(bulan.getMonth()-1);kalender()};
 $('#next').onclick=()=>{bulan.setMonth(bulan.getMonth()+1);kalender()};
+const B=$('#baru'),isian=()=>[...B.elements].filter(x=>x.name&&x.type!=='file');
+try{const d=JSON.parse(localStorage.getItem('d_baru'))||{};isian().forEach(x=>x.value=d[x.name]||'')}catch(e){}
+$('#tambah').onclick=()=>{B.hidden=!B.hidden;B.elements['TANGGAL WO'].value||=iso(new Date())};
+B.oninput=()=>{try{localStorage.setItem('d_baru',JSON.stringify(Object.fromEntries(isian().map(x=>[x.name,x.value]))))}catch(e){}};
+B.onsubmit=async e=>{
+ e.preventDefault();const b=B.querySelector('button'),file=B.elements.foto.files[0];
+ const d=Object.fromEntries(isian().map(x=>[x.name,x.value]));
+ b.disabled=true;b.textContent='Mengirim...';
+ try{await api({action:'open',data:d,foto:file?await kecilkan(file):''});
+  localStorage.removeItem('d_baru');B.reset();B.hidden=true;alert('WO tersimpan.');
+  pilih=d['TANGGAL WO'];bulan=new Date(pilih.slice(0,7)+'-01T00:00');await muat()}
+ catch(err){alert('Gagal: '+err.message)}
+ b.disabled=false;b.textContent='Simpan WO'};
 $('#masuk').onclick=()=>{pin=$('#pin').value;muat()};
 </script></body></html>
